@@ -1,0 +1,40 @@
+name: Katzen-Cafe CI Pipeline
+
+# Wann soll die Pipeline starten?
+on:
+    push:
+        branches: [ "main" ]
+    pull_request:
+        branches: [ "main" ]
+
+jobs:
+    build-and-test:
+        runs-on: ubuntu-latest
+
+        steps:
+            # 1. Holt deinen Code von GitHub
+            - name: Checkout Code
+              uses: actions/checkout@v4
+
+            # 2. Installiert Java 21 auf dem GitHub-Server
+            - name: Set up JDK 21
+              uses: actions/setup-java@v4
+              with:
+                  java-version: '21'
+                  distribution: 'temurin'
+
+            # 3. Macht Gradle auf dem Linux-Server ausführbar
+            - name: Grant execute permission for gradlew
+              run: chmod +x gradlew
+
+            # 4. Überprüft die Formatierung (Spotless)
+            - name: Check Formatting with Spotless
+              run: ./gradlew spotlessCheck
+
+            # 5. Baut das Projekt (Kompilieren)
+            - name: Build Project
+              run: ./gradlew assemble
+
+            # 6. Führt deine 10 JUnit-Tests aus
+            - name: Run JUnit Tests
+              run: ./gradlew test
